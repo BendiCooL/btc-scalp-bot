@@ -12,8 +12,11 @@
 import { runBars } from './vendor/makefun-bars.ts';
 import { decideOrders } from './strategy.ts';
 
-await runBars({
-  onBatch(state, batch) {
-    return decideOrders(state, batch);
-  },
-});
+// One reply per batch, echoing the batch's seq: the shim enforces the
+// protocol (hello once, then exactly one reply per batch), so the handler
+// only has to turn a batch into orders.
+function handleBatch(state, batch) {
+  return decideOrders(state, batch);
+}
+
+await runBars({ onBatch: handleBatch });
